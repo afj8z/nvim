@@ -161,7 +161,7 @@ local function load_and_remap_picker()
 	map_keymap(_scratch_map)
 
 	-- Deactivate full line highlight for selected line, and highlight only the selected text.
-	local ns_cursor = vim.api.nvim_create_namespace("snacks_picker_custom_cursor")
+	-- local ns_cursor = vim.api.nvim_create_namespace("snacks_picker_custom_cursor")
 	local ns_list = vim.api.nvim_create_namespace("snacks.picker.list")
 	local List = require("snacks.picker.core.list")
 
@@ -179,70 +179,70 @@ local function load_and_remap_picker()
 		callback = update_prompt_hl,
 	})
 
-	function List:update_cursorline()
-		if
-			not self.win:win_valid() or not vim.api.nvim_buf_is_valid(self.win.buf)
-		then
-			return
-		end
-
-		-- Disable built-in cursorline highlight
-		Snacks.util.wo(self.win.win, {
-			cursorline = false,
-		})
-
-		-- Clear existing custom cursor highlight
-		vim.api.nvim_buf_clear_namespace(self.win.buf, ns_cursor, 0, -1)
-
-		if self:count() == 0 then
-			return
-		end
-
-		-- Highlight the current line's text only (excluding leading and trailing spaces)
-		local row = self:idx2row(self.cursor)
-		local line_text =
-			vim.api.nvim_buf_get_lines(self.win.buf, row - 1, row, false)[1]
-
-		local start_col = 0
-		local end_col = 0
-		if line_text and #line_text > 0 then
-			local first_non_space = string.find(line_text, "%S")
-			if first_non_space then
-				start_col = first_non_space - 1
-			end
-			local last_non_space = string.find(line_text, "%S%s*$")
-			if last_non_space then
-				end_col = last_non_space
-			end
-		end
-
-		if end_col > start_col then
-			local hl_group = self.picker:is_focused()
-					and "SnacksPickerListCursorLine"
-				or "CursorLine"
-			vim.api.nvim_buf_set_extmark(
-				self.win.buf,
-				ns_cursor,
-				row - 1,
-				start_col,
-				{
-					end_col = end_col,
-					hl_group = hl_group,
-					priority = 10, -- lower priority than search highlights (100)
-				}
-			)
-		end
-
-		if line_text and #line_text > 0 then
-			-- Place the prompt at column 0
-			local prompt = vim.trim(self.picker.opts.prompt or ">")
-			vim.api.nvim_buf_set_extmark(self.win.buf, ns_cursor, row - 1, 0, {
-				virt_text = { { prompt, "SnacksPickerPrompt" } },
-				virt_text_pos = "overlay",
-				priority = 100, -- high priority to ensure prompt shows over background
-			})
-		end
-	end
+	-- function List:update_cursorline()
+	-- 	if
+	-- 		not self.win:win_valid() or not vim.api.nvim_buf_is_valid(self.win.buf)
+	-- 	then
+	-- 		return
+	-- 	end
+	--
+	-- 	-- Disable built-in cursorline highlight
+	-- 	Snacks.util.wo(self.win.win, {
+	-- 		cursorline = false,
+	-- 	})
+	--
+	-- 	-- Clear existing custom cursor highlight
+	-- 	vim.api.nvim_buf_clear_namespace(self.win.buf, ns_cursor, 0, -1)
+	--
+	-- 	if self:count() == 0 then
+	-- 		return
+	-- 	end
+	--
+	-- 	-- Highlight the current line's text only (excluding leading and trailing spaces)
+	-- 	local row = self:idx2row(self.cursor)
+	-- 	local line_text =
+	-- 		vim.api.nvim_buf_get_lines(self.win.buf, row - 1, row, false)[1]
+	--
+	-- 	local start_col = 0
+	-- 	local end_col = 0
+	-- 	if line_text and #line_text > 0 then
+	-- 		local first_non_space = string.find(line_text, "%S")
+	-- 		if first_non_space then
+	-- 			start_col = first_non_space - 1
+	-- 		end
+	-- 		local last_non_space = string.find(line_text, "%S%s*$")
+	-- 		if last_non_space then
+	-- 			end_col = last_non_space
+	-- 		end
+	-- 	end
+	--
+	-- 	if end_col > start_col then
+	-- 		local hl_group = self.picker:is_focused()
+	-- 				and "SnacksPickerListCursorLine"
+	-- 			or "CursorLine"
+	-- 		vim.api.nvim_buf_set_extmark(
+	-- 			self.win.buf,
+	-- 			ns_cursor,
+	-- 			row - 1,
+	-- 			start_col,
+	-- 			{
+	-- 				end_col = end_col,
+	-- 				hl_group = hl_group,
+	-- 				priority = 10, -- lower priority than search highlights (100)
+	-- 			}
+	-- 		)
+	-- 	end
+	--
+	-- 	if line_text and #line_text > 0 then
+	-- 		-- Place the prompt at column 0
+	-- 		local prompt = vim.trim(self.picker.opts.prompt or ">")
+	-- 		vim.api.nvim_buf_set_extmark(self.win.buf, ns_cursor, row - 1, 0, {
+	-- 			virt_text = { { prompt, "SnacksPickerPrompt" } },
+	-- 			virt_text_pos = "overlay",
+	-- 			priority = 100, -- high priority to ensure prompt shows over background
+	-- 		})
+	-- 	end
+	-- end
 
 	function List:_render(item, row)
 		local text, extmarks = self:format(item)
